@@ -4,6 +4,7 @@
   --light: #f5f7ff;
   --ink: #111111;
   --lime: #d7ff35;
+  --overline-on-light: #1F2A8A;
   --red: #ff4b4b;
   --white: #ffffff;
   --muted: #667085;
@@ -143,6 +144,12 @@ button:disabled {
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.lightSection .eyebrow,
+.surveyShell .eyebrow,
+.surveyBlock .eyebrow {
+  color: var(--overline-on-light);
 }
 
 .hero h1,
