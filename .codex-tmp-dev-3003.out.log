@@ -1,0 +1,16 @@
+
+> coleman-y-vs-z-landing@0.1.0 dev
+> next dev -p 3003
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3003
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.3s
+ ○ Compiling / ...
+ ✓ Compiled / in 4.7s (537 modules)
+ GET / 200 in 4914ms
+ GET / 200 in 58ms
+ GET / 200 in 69ms
+ GET / 200 in 115ms

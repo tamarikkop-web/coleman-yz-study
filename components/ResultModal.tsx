@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { MouseEvent } from "react";
-import { toPng } from "html-to-image";
 import { archetypes } from "@/data/archetypes";
+import { archetypeCardFiles } from "@/data/archetypeCards";
 import type { ArchetypeId, ArchetypeResult } from "@/types/survey";
 import BrandLogo from "@/components/BrandLogo";
-import ResultCard from "@/components/ResultCard";
 import ShareButton from "@/components/ShareButton";
 
 type Props = {
@@ -63,9 +62,9 @@ const modalCopy: Record<
 };
 
 export default function ResultModal({ result, responseId, preview = false, onClose }: Props) {
-  const cardRef = useRef<HTMLDivElement>(null);
   const [downloadError, setDownloadError] = useState("");
   const archetype = archetypes[result.primary_archetype];
+  const cardFile = archetypeCardFiles[archetype.id];
   const copy = modalCopy[archetype.id];
 
   useEffect(() => {
@@ -102,27 +101,14 @@ export default function ResultModal({ result, responseId, preview = false, onClo
   }
 
   async function downloadCard() {
-    if (!cardRef.current) {
-      return;
-    }
-
     try {
       setDownloadError("");
-      const dataUrl = await toPng(cardRef.current, {
-        cacheBust: true,
-        width: 1080,
-        height: 1080,
-        canvasWidth: 1080,
-        canvasHeight: 1080,
-        style: {
-          width: "1080px",
-          height: "1080px"
-        }
-      });
       const link = document.createElement("a");
-      link.download = `y-vs-z-${archetype.slug}.png`;
-      link.href = dataUrl;
+      link.download = cardFile.downloadName;
+      link.href = cardFile.path;
+      document.body.appendChild(link);
       link.click();
+      link.remove();
       await sendEvent("download_card");
     } catch {
       setDownloadError(
@@ -174,12 +160,8 @@ export default function ResultModal({ result, responseId, preview = false, onClo
           {downloadError ? <p className="errorText">{downloadError}</p> : null}
         </div>
         <div className="resultModalCardColumn">
-          <div className="resultCardPreview">
-            <ResultCard archetype={archetype} variant="preview" />
-          </div>
-        </div>
-        <div className="resultCardExport" aria-hidden="true">
-          <ResultCard archetype={archetype} cardRef={cardRef} variant="export" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="resultStaticCard" src={cardFile.path} alt={copy.title} />
         </div>
       </div>
     </div>

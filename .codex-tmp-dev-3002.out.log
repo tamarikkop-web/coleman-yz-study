@@ -1,0 +1,22 @@
+
+> coleman-y-vs-z-landing@0.1.0 dev
+> next dev -p 3002
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3002
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.7s
+ ○ Compiling / ...
+ ✓ Compiled / in 5.4s (537 modules)
+ GET / 200 in 5613ms
+ GET / 200 in 65ms
+ GET / 200 in 196ms
+ ○ Compiling /api/save-survey-result ...
+ ✓ Compiled /api/save-survey-result in 1807ms (348 modules)
+ GET / 200 in 138ms
+ POST /api/save-survey-result 200 in 114ms
+ GET / 200 in 83ms
+ POST /api/save-survey-result 200 in 34ms
+ ✓ Compiled /api/event in 316ms (351 modules)

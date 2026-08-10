@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { surveyBlocks } from "@/data/questions";
 import { calculateArchetype } from "@/lib/calculateArchetype";
 import { saveSurveyResult } from "@/lib/saveSurveyResult";
@@ -24,36 +24,66 @@ export default function Survey() {
   const [answers, setAnswers] = useState<SurveyAnswers>({});
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [savedResult, setSavedResult] = useState<SavedResult | null>(null);
+  const [completedSurvey, setCompletedSurvey] = useState(false);
+  const [finalResult, setFinalResult] = useState<SavedResult | null>(null);
+  const [isResultModalOpen, setIsResultModalOpen] = useState(false);
+  const [invalidQuestionId, setInvalidQuestionId] = useState<string | null>(null);
   const activeBlock = surveyBlocks[activeBlockIndex];
-
-  const isCurrentBlockComplete = useMemo(
-    () =>
-      activeBlock.questions
-        .filter((question) => question.required)
-        .every((question) => Boolean(answers[question.id])),
-    [activeBlock, answers]
-  );
 
   function handleAnswer(questionId: string, value: string) {
     setAnswers((current) => ({ ...current, [questionId]: value }));
-    setError("");
+    if (value) {
+      setError("");
+      setInvalidQuestionId((current) => (current === questionId ? null : current));
+    }
   }
 
   function goBack() {
     setError("");
+    setInvalidQuestionId(null);
     setActiveBlockIndex((current) => Math.max(0, current - 1));
     scrollToSurveyTop();
   }
 
   function goNext() {
-    if (!isCurrentBlockComplete) {
-      setError(incompleteMessage);
+    if (!validateCurrentBlock()) {
       return;
     }
     setError("");
+    setInvalidQuestionId(null);
     setActiveBlockIndex((current) => Math.min(surveyBlocks.length - 1, current + 1));
     scrollToSurveyTop();
+  }
+
+  function getFirstUnansweredQuestionId() {
+    return activeBlock.questions.find((question) => question.required && !answers[question.id])?.id ?? null;
+  }
+
+  function validateCurrentBlock() {
+    const firstUnansweredQuestionId = getFirstUnansweredQuestionId();
+
+    if (!firstUnansweredQuestionId) {
+      return true;
+    }
+
+    setError(incompleteMessage);
+    setInvalidQuestionId(firstUnansweredQuestionId);
+    scrollToQuestion(firstUnansweredQuestionId);
+    return false;
+  }
+
+  function scrollToQuestion(questionId: string) {
+    window.setTimeout(() => {
+      const target = document.querySelector<HTMLElement>(`[data-question-id="${questionId}"]`);
+      if (!target) {
+        return;
+      }
+
+      const stickyHeaderOffset = 96;
+      const top = target.getBoundingClientRect().top + window.scrollY - stickyHeaderOffset;
+      window.scrollTo({ top, behavior: "smooth" });
+      target.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
+    }, 0);
   }
 
   function scrollToSurveyTop() {
@@ -70,34 +100,60 @@ export default function Survey() {
   }
 
   async function submitSurvey() {
-    if (!isCurrentBlockComplete) {
-      setError(incompleteMessage);
+    if (!validateCurrentBlock()) {
       return;
     }
 
     setIsSubmitting(true);
     setError("");
+    setInvalidQuestionId(null);
 
     const result = calculateArchetype(answers);
     const localResponseId = `local-${Date.now()}`;
     const pagePath = window.location.pathname + window.location.search;
     const utm = Object.fromEntries(new URLSearchParams(window.location.search));
 
-    setSavedResult({ responseId: localResponseId, result });
+    setFinalResult({ responseId: localResponseId, result });
+    setCompletedSurvey(true);
+    setIsResultModalOpen(true);
     setIsSubmitting(false);
+    scrollToSurveyTop();
 
     void saveSurveyResult({ answers, result, pagePath, utm }).then((data) => {
       if (!data?.responseId) {
         return;
       }
 
-      setSavedResult((current) =>
+      setFinalResult((current) =>
         current?.responseId === localResponseId ? { ...current, responseId: data.responseId! } : current
       );
     });
   }
 
   const isLastBlock = activeBlockIndex === surveyBlocks.length - 1;
+
+  if (completedSurvey && finalResult) {
+    return (
+      <section className="surveyShell" id="survey">
+        <div className="completedSurvey" ref={surveyTopRef}>
+          <p className="eyebrow">Анкета завершена</p>
+          <h2>Спасибо за участие</h2>
+          <p>
+            Ваши ответы приняты и помогут сформировать общую картину исследования Coleman Group. Личный результат уже
+            доступен — вы можете посмотреть, скачать или поделиться им.
+          </p>
+        </div>
+        {isResultModalOpen ? (
+          <ResultModal
+            result={finalResult.result}
+            responseId={finalResult.responseId}
+            preview={finalResult.preview}
+            onClose={() => setIsResultModalOpen(false)}
+          />
+        ) : null}
+      </section>
+    );
+  }
 
   return (
     <section className="surveyShell" id="survey">
@@ -118,7 +174,12 @@ export default function Survey() {
       </div>
       <ProgressBar current={activeBlockIndex + 1} total={surveyBlocks.length} />
       <div ref={surveyTopRef}>
-        <SurveyBlock block={activeBlock} answers={answers} onAnswer={handleAnswer} />
+        <SurveyBlock
+          block={activeBlock}
+          answers={answers}
+          invalidQuestionId={invalidQuestionId}
+          onAnswer={handleAnswer}
+        />
       </div>
       <input
         aria-hidden="true"
@@ -142,12 +203,12 @@ export default function Survey() {
           </button>
         )}
       </div>
-      {savedResult ? (
+      {isResultModalOpen && finalResult ? (
         <ResultModal
-          result={savedResult.result}
-          responseId={savedResult.responseId}
-          preview={savedResult.preview}
-          onClose={() => setSavedResult(null)}
+          result={finalResult.result}
+          responseId={finalResult.responseId}
+          preview={finalResult.preview}
+          onClose={() => setIsResultModalOpen(false)}
         />
       ) : null}
     </section>

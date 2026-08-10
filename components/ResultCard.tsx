@@ -1,11 +1,10 @@
-import type { RefObject } from "react";
+import { archetypeCardFiles } from "@/data/archetypeCards";
 import BrandLogo from "@/components/BrandLogo";
 import type { Archetype, ArchetypeId } from "@/types/survey";
 
 type Props = {
   archetype: Archetype;
-  cardRef?: RefObject<HTMLDivElement>;
-  variant?: "preview" | "export";
+  variant?: "preview";
 };
 
 const archetypeTraits: Record<ArchetypeId, string[]> = {
@@ -25,9 +24,9 @@ const cardDescriptions: Record<ArchetypeId, string> = {
 };
 
 const cardPhrases: Record<ArchetypeId, string> = {
-  strategist: "Мне нужна понятная карта.",
+  strategist: "Стабильность дает мне опору для роста.",
   navigator: "Свобода работает вместе с ответственностью.",
-  crisis_player: "Сложность собирает меня в фокус.",
+  crisis_player: "Когда другие видят хаос — я ищу решение.",
   human_system: "Процессы важны, но люди важнее.",
   explorer: "Новые роли помогают мне расти."
 };
@@ -40,17 +39,22 @@ const cardTitles: Record<ArchetypeId, string> = {
   explorer: "Исследователь новых ролей"
 };
 
-export default function ResultCard({ archetype, cardRef, variant = "preview" }: Props) {
+export default function ResultCard({ archetype, variant = "preview" }: Props) {
   const traits = archetypeTraits[archetype.id];
   const description = cardDescriptions[archetype.id];
   const phrase = cardPhrases[archetype.id];
   const title = cardTitles[archetype.id];
+  const visual = archetypeCardFiles[archetype.id].path;
 
   return (
-    <div className={`resultCard resultCard_${variant}`} ref={cardRef}>
+    <div className={`resultCard resultCard_${variant}`}>
       <div className="resultCardHeader">
         <BrandLogo className="cardBrand" surface="dark" />
         <span>Y vs Z на работе</span>
+      </div>
+      <div className="resultCardVisual" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={visual} alt="" />
       </div>
       <div className="resultCardBody">
         <p className="cardKicker">Мой рабочий архетип</p>
