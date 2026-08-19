@@ -15,23 +15,17 @@ export default function ShareButton({ archetype, onEvent }: Props) {
 
   async function handleShare() {
     const url = `${window.location.origin}${window.location.pathname}?result=${archetype.slug}`;
-    const text = archetype.shareText;
 
     try {
-      if (navigator.share) {
-        await navigator.share({ title: "Y vs Z на работе", text, url });
-        setStatus("Готово, результат можно отправлять дальше.");
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
-        setStatus("Текст и ссылка скопированы.");
-      } else {
-        setManualLink(url);
-        setStatus("Скопируйте ссылку вручную.");
-      }
+      if (!navigator.clipboard) throw new Error("Clipboard API is unavailable");
+
+      await navigator.clipboard.writeText(url);
+      setManualLink("");
+      setStatus("Ссылка скопирована. Отправьте её в Telegram, VK или любой мессенджер.");
       onEvent("share_result");
     } catch {
       setManualLink(url);
-      setStatus("Не удалось открыть шеринг. Ссылку можно скопировать вручную.");
+      setStatus("Скопируйте ссылку вручную");
     }
   }
 
