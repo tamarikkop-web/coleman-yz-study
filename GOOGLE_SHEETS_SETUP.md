@@ -133,6 +133,9 @@ If Apps Script code changes, create a new deployment version or update the exist
 ## Scope notes
 
 - `/api/submit` is not used or modified by this integration.
-- `/api/event` remains a separate Supabase-backed analytics route.
-- The Supabase package and server helper remain necessary while `/api/submit` or `/api/event` still imports them.
+- Completed survey responses are persisted to the Google Sheets `Responses` sheet through `/api/save-survey-result`.
+- Event persistence is currently disabled. `/api/event` validates the supported `share_result` and `download_card` names, then returns a successful no-op response so analytics availability cannot break result buttons.
+- No `Events` sheet is required for the current deployment.
+- Event tracking can be enabled later by defining a separate Events schema and Apps Script handler. It should remain operationally independent from completed-response persistence.
+- The Supabase package and server helper are still referenced by the unused `/api/submit` route; do not remove them without separately retiring or migrating that route.
 - UI, survey flow, validation, scoring, archetype content, result modal, and PNG card mapping are unchanged.

@@ -13,8 +13,8 @@ npm install
 2. Создайте `.env.local`:
 
 ```bash
-SUPABASE_URL=ваш_supabase_url
-SUPABASE_SERVICE_ROLE_KEY=ваш_service_role_key
+GOOGLE_APPS_SCRIPT_URL=https://script.google.com/macros/s/DEPLOYMENT_ID/exec
+GOOGLE_APPS_SCRIPT_SECRET=ваш_секрет
 NEXT_PUBLIC_SURVEY_IS_ACTIVE=true
 ```
 
@@ -26,26 +26,28 @@ npm run dev
 
 Откройте `http://localhost:3000`.
 
-## Supabase
+## Google Sheets
 
-Код пишет ответы в таблицу `survey_responses`, а события шеринга и скачивания карточки в `survey_events`.
+Завершённые анкеты сохраняются через `/api/save-survey-result` в лист Google Sheets `Responses`. Подробная настройка и точный заголовок таблицы описаны в `GOOGLE_SHEETS_SETUP.md`.
+
+События шеринга и скачивания карточки сейчас не сохраняются. `/api/event` принимает поддерживаемые события как успешную no-op операцию, поэтому недоступность аналитики не влияет на кнопки результата.
 
 Проверьте отправку так:
 
 1. Заполните все блоки анкеты.
 2. Нажмите `Завершить исследование`.
-3. Убедитесь, что в `survey_responses` появилась строка с `answers`, `scores`, `primary_archetype`, UTM-полями и `page_path`.
+3. Убедитесь, что в листе `Responses` появилась строка со всеми 43 колонками.
 4. На финальном экране нажмите `Поделиться результатом` или `Скачать карточку`.
-5. Убедитесь, что в `survey_events` появилось событие `share_result` или `download_card`.
+5. Убедитесь, что обе кнопки работают и запрос `/api/event` завершается со статусом `200`.
 
-Финальный результат показывается только после успешного ответа `/api/submit`.
+Финальный результат показывается сразу, а сохранение ответа выполняется в фоне через `/api/save-survey-result`.
 
 ## Деплой на Vercel
 
 1. Импортируйте репозиторий в Vercel.
-2. Добавьте переменные окружения `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SURVEY_IS_ACTIVE`.
+2. Добавьте переменные окружения `GOOGLE_APPS_SCRIPT_URL`, `GOOGLE_APPS_SCRIPT_SECRET`, `NEXT_PUBLIC_SURVEY_IS_ACTIVE`.
 3. Проверьте, что build command равен `npm run build`.
-4. После деплоя пройдите анкету на production URL и проверьте записи в Supabase.
+4. После деплоя пройдите анкету на production URL и проверьте новую строку в листе `Responses`.
 
 ## Что пока реализовано моками
 
