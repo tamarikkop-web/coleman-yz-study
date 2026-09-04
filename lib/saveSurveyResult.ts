@@ -36,7 +36,7 @@ export async function saveSurveyResult({
     const data = (await response.json().catch(() => null)) as SaveSurveyResultResponse | null;
 
     if (!response.ok || !data?.ok) {
-      console.warn("Supabase survey result save failed", {
+      console.warn("Survey result save failed", {
         message: data?.message ?? response.statusText,
         details: data?.details,
         code: data?.code
@@ -46,7 +46,7 @@ export async function saveSurveyResult({
 
     return data;
   } catch (error) {
-    console.warn("Supabase survey result save failed", error);
+    console.warn("Survey result save failed", error);
     return null;
   }
 }
